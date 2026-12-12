@@ -7,6 +7,9 @@ extension TerminalFont {
     /// The app's default face size. Menlo at 12 pt is the native macOS body
     /// size with a 7 pt advance and a 14 pt cell at 1x.
     public static let defaultSize: CGFloat = 12
+    /// The app's default family. A family the user configured always wins;
+    /// Menlo ships a real Bold face, so bold text is never synthesized.
+    public static let defaultFamily = "Menlo"
     /// The settings value that also selects the system face.
     public static let systemFamilyName = "SF Mono"
 
@@ -99,6 +102,17 @@ public enum Tone {
     /// takes this step; it is the system paper in both appearances.
     public static let darkModeScale: CGFloat = 0.9
 
+    /// How far the default text in the light appearance gives up the label
+    /// colour's ink, so it reads as a soft near-black rather than a heavy one.
+    /// It keeps 7:1 over the glass pane on a black backdrop.
+    public static let lightTextSoftening: CGFloat = 0.08
+
+    /// The same step in the dark appearance. The glass pane over a white
+    /// backdrop leaves the full label colour only just above 7:1, so any
+    /// dimming here would break that floor; it stays 0 until the pane tint
+    /// is retuned with it.
+    public static let darkTextSoftening: CGFloat = 0
+
     /// The WCAG AA floor for body text on the terminal paper.
     public static let minimumTextContrast: Double = 4.5
 
@@ -127,6 +141,18 @@ public enum Tone {
     /// current drawing appearance.
     public static func deeper(_ color: NSColor) -> NSColor {
         color.blended(withFraction: 1 - darkModeScale, of: .black) ?? color
+    }
+
+    /// The default text: the label colour with `fraction` less of its ink.
+    /// The alpha carries the step, so the glyph still composites over the
+    /// live paper and backdrop exactly as the label colour does.
+    public static func softenedText(_ label: RGBAColor, fraction: CGFloat) -> RGBAColor {
+        RGBAColor(
+            red: label.red,
+            green: label.green,
+            blue: label.blue,
+            alpha: label.alpha * (1 - fraction)
+        )
     }
 
     /// One palette entry at the dark scale. The alpha is preserved.
@@ -176,7 +202,8 @@ public enum Tone {
 /// that stays readable on both surfaces, so they are original values checked
 /// for contrast by the theme tests. The dark palette takes the one `Tone` step
 /// on its selection and ANSI entries; the background is the system pane paper
-/// and the light palette does not move.
+/// and the light ANSI palette does not move. The default text takes the
+/// appearance's `Tone` softening step.
 public enum TerminalTheme {
     public static var daylight: TerminalPalette { palette(for: .light) }
     public static var midnight: TerminalPalette { palette(for: .dark) }
@@ -211,7 +238,13 @@ public enum TerminalTheme {
             }
             : daylightANSI
         return TerminalPalette(
-            foreground: resolve(.labelColor),
+            // Increase Contrast keeps the full label colour.
+            foreground: Tone.softenedText(
+                resolve(.labelColor),
+                fraction: NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
+                    ? 0
+                    : (dark ? Tone.darkTextSoftening : Tone.lightTextSoftening)
+            ),
             background: background,
             cursor: cursor,
             cursorText: cursorText,
