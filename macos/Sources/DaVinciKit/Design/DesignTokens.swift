@@ -1019,16 +1019,41 @@ public enum DesignTokens {
         public static let columnLabelGap: CGFloat = 8
         public static let styleWidth: CGFloat = 180
         public static let sizeWidth: CGFloat = 100
-        public static let weightWidth: CGFloat = 88
+        /// The Weight field's column is its field width; the target leaves no
+        /// dead space between the box and the following divider.
+        public static let weightWidth: CGFloat = 80
         public static let lineHeightWidth: CGFloat = 128
-        /// Every column's control sits in a 24 pt slot so the four controls
-        /// share one bottom baseline.
-        public static let controlHeight: CGFloat = 24
-        /// The bordered value field: its leading glyph, its 1 pt edge and its
-        /// full width including the inner stepper and its text.
+        /// Every column's control is 23 pt tall, measured from the target's
+        /// 2× crop (46 px), so the four controls share one bottom baseline.
+        public static let controlHeight: CGFloat = 23
+        /// One value field: its leading glyph, its value, its stepper and its
+        /// full width. The fill reaches the edges; there is no at-rest border.
         public static let valueFieldWidth: CGFloat = 80
         public static let fieldTextWidth: CGFloat = 24
-        public static let fieldGlyph: CGFloat = 11
+        /// The glyph size that renders `textformat.size` 14 pt wide and
+        /// `arrow.up.and.down.text.horizontal` 16.5 pt wide, as measured in
+        /// the target's 2× crop.
+        public static let fieldGlyph: CGFloat = 13
+        /// The field's layout inset. SF Symbols' own side bearing is about
+        /// 1.5 pt, so this renders the glyph ink at the target's 8.5 pt.
+        public static let fieldLeadingInset: CGFloat = 7
+        /// The Font size glyph-to-value gap: the target measures 9 pt of ink,
+        /// and the glyph's trailing bearing adds 2.5 pt to this 6.5 pt layout
+        /// gap.
+        public static let fieldGlyphGap: CGFloat = 6.5
+        /// The Weight and Line height glyph-to-value gap: the target measures
+        /// 7.5 pt of ink, and the glyph's trailing bearing adds 2.5 pt.
+        public static let fieldGlyphGapCompact: CGFloat = 5
+        /// The borderless Font style pop-up draws its title about 4 pt from
+        /// its own frame, so 5 pt of leading padding yields the measured 9 pt
+        /// title inset (9 − 4).
+        public static let stylePopUpInset: CGFloat = 5
+        /// AppKit insets the pop-up's chevron about 6.5 pt from its own
+        /// trailing edge; 1.5 pt of padding puts its ink 8 pt from the box,
+        /// as measured in the target.
+        public static let stylePopUpTrailingInset: CGFloat = 1.5
+        /// The field's edge, drawn only under Increase Contrast; the at-rest
+        /// fill has no border.
         public static let fieldBorderWidth: CGFloat = 1
         /// The read-only Weight field steps its fill toward the card.
         public static let disabledFieldOpacity: CGFloat = 0.7
