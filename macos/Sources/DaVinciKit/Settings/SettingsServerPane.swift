@@ -164,7 +164,7 @@ struct ServerPane: View {
     @State private var startError: String?
 
     var body: some View {
-        Form {
+        SettingsStaticForm {
             Section {
                 ServerStatusRow(
                     daemon: daemon,
@@ -179,7 +179,11 @@ struct ServerPane: View {
             }
 
             Section {
-                ServerSocketRow(path: daemon.socketPath)
+                SettingsPathRow(
+                    title: "Socket",
+                    path: daemon.socketPath,
+                    copyLabel: "Copy the server socket path"
+                )
             }
 
             SettingsSection("Server Version") {
@@ -221,8 +225,6 @@ struct ServerPane: View {
                 }
             }
         }
-        .formStyle(.grouped)
-        .scrollContentBackground(.hidden)
         .task { daemon.refresh() }
     }
 
@@ -285,14 +287,12 @@ private struct ServerStatusRow: View {
             VStack(alignment: .leading, spacing: DesignTokens.Space.xxs) {
                 Text("daVinci Server")
                     .font(Font(DesignTokens.Font.headline))
-                HStack(spacing: DesignTokens.Space.s) {
-                    Text(subtitle)
-                        .font(Font(DesignTokens.Font.caption1))
-                        .foregroundStyle(Color(nsColor: DesignTokens.Text.secondary))
-                    SettingsHelpButton(text: helpText)
-                }
+                Text(subtitle)
+                    .font(Font(DesignTokens.Font.caption1))
+                    .foregroundStyle(Color(nsColor: DesignTokens.Text.secondary))
             }
             Spacer(minLength: DesignTokens.Space.l)
+            SettingsHelpButton(text: helpText)
             if !daemon.isRunning {
                 if starting {
                     ProgressView()
@@ -304,6 +304,7 @@ private struct ServerStatusRow: View {
             }
         }
         .padding(.vertical, DesignTokens.Space.xs)
+        .settingsRowChrome()
     }
 
     private var subtitle: String {
@@ -329,26 +330,6 @@ private struct ServerStatusRow: View {
     }
 }
 
-private struct ServerSocketRow: View {
-    let path: String
-
-    var body: some View {
-        HStack(spacing: DesignTokens.Space.l) {
-            VStack(alignment: .leading, spacing: DesignTokens.Space.xxs) {
-                Text("Socket")
-                    .font(Font(DesignTokens.Font.body))
-                Text(verbatim: path)
-                    .font(Font(DesignTokens.Font.mono))
-                    .foregroundStyle(Color(nsColor: DesignTokens.Text.secondary))
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    .textSelection(.enabled)
-            }
-            Spacer(minLength: DesignTokens.Space.l)
-            SettingsCopyButton(value: path, label: "Copy the server socket path")
-        }
-    }
-}
 
 private struct ServerInstalledRow: View {
     let version: String
@@ -357,18 +338,13 @@ private struct ServerInstalledRow: View {
 
     var body: some View {
         HStack(spacing: DesignTokens.Space.l) {
-            VStack(alignment: .leading, spacing: DesignTokens.Space.xxs) {
-                Text("Installed")
-                    .font(Font(DesignTokens.Font.body))
-                Text("Bundled with daVinci.")
-                    .font(Font(DesignTokens.Font.caption1))
-                    .foregroundStyle(Color(nsColor: DesignTokens.Text.secondary))
-            }
+            SettingsRowLabel("Installed", detail: "Bundled with daVinci.")
             Spacer(minLength: DesignTokens.Space.l)
             Text(version)
                 .foregroundStyle(Color(nsColor: DesignTokens.Text.secondary))
             SettingsHelpButton(text: helpText)
         }
+        .settingsRowChrome(twoLine: true)
     }
 
     private var helpText: String {
@@ -404,5 +380,6 @@ private struct ServerCompatibilityRow: View {
                 Link("What's New", destination: releases)
             }
         }
+        .settingsRowChrome()
     }
 }
